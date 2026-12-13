@@ -14,131 +14,104 @@
 <!-- ══ MENU SCREEN ══════════════════════════════════════════════════════════ -->
 <div id="screen-menu" class="screen active">
 
-  <div class="menu-left">
-    <div class="brand-line">
-      <div class="brand-pip"></div>
-      <span class="brand-badge">Indie Multiplayer · 2–10 Players</span>
-    </div>
+  <header class="hud-bar">
+    <div class="brand"><span class="logo-chroma">CHROMA</span><span class="logo-hide">HIDE</span></div>
+    <button class="btn btn-ghost btn-sm" id="btn-sound" type="button">Sound: On</button>
+  </header>
 
-    <div class="logo-main">
-      <span class="logo-chroma">CHROMA</span>
-      <span class="logo-hide">HIDE</span>
-    </div>
-    <div class="logo-divider"></div>
-    <p class="tagline">Blend In &nbsp;·&nbsp; Vanish &nbsp;·&nbsp; Survive</p>
-
-    <ul class="feature-list">
-      <li>Paint your chameleon to match the environment</li>
-      <li>3 themed maps — Jungle, Aquarium, Neon Gallery</li>
-      <li>Ability cards — Decoy Drop, Flash Blend, Thermal Vision</li>
-      <li>Infection mode — caught hiders join the hunt</li>
-      <li>Real-time Blend Score and Proximity Stress system</li>
+  <aside class="intel">
+    <h2 class="panel-title">Field Briefing</h2>
+    <ul class="brief-list">
+      <li><b>Paint</b> yourself to match the scenery</li>
+      <li><b>Pose</b> to copy the shape behind you</li>
+      <li><b>Survive</b> the hunt, or catch every hider</li>
+      <li><b>Abilities</b> on Q and F</li>
     </ul>
+    <div class="stat-row">
+      <div class="stat"><b>2–10</b><span>Players</span></div>
+      <div class="stat"><b>3</b><span>Maps</span></div>
+      <div class="stat"><b>2</b><span>Modes</span></div>
+    </div>
+  </aside>
+
+  <div class="hero" aria-hidden="true">
+    <svg viewBox="0 0 400 300">
+      <path class="hero-branch" d="M20 238 Q200 218 385 244"/>
+      <g class="hero-body">
+        <path class="hero-tail" d="M135 190 C80 200 45 170 62 138 C78 110 120 122 112 148 C107 163 86 160 88 147"/>
+        <path d="M112 185 C118 120 185 95 250 112 L268 84 C310 78 352 108 356 140 C358 158 335 166 305 162 C285 205 220 222 165 212 C135 207 112 200 112 185 Z"/>
+        <path class="hero-leg" d="M170 200 L158 232 M250 196 L268 230"/>
+      </g>
+      <circle cx="302" cy="118" r="19" fill="#f4f1e6"/>
+      <circle class="hero-pupil" cx="308" cy="118" r="8" fill="#14170f"/>
+      <path d="M318 148 Q338 152 352 143" fill="none" stroke="#14170f" stroke-width="3" stroke-linecap="round"/>
+    </svg>
   </div>
 
-  <div class="menu-right">
-    <p class="section-label">Enter your name</p>
-
-    <div class="inp-wrap">
-      <label>Player Name</label>
-      <input id="inp-name" class="inp" type="text" placeholder="e.g. ChameleonKing" maxlength="16" autocomplete="off">
-    </div>
-
-    <button class="btn btn-primary" id="btn-create" style="margin-bottom:6px">Create Room</button>
-
-    <div class="or-line">OR</div>
-
+  <div class="deploy">
+    <label class="field">
+      <span>Callsign</span>
+      <input id="inp-name" class="inp" type="text" placeholder="Enter your name" maxlength="16" autocomplete="off">
+    </label>
+    <button class="btn btn-play" id="btn-create" type="button">Play<small>Create a room</small></button>
     <div class="join-row">
-      <div class="inp-wrap" style="flex:1;margin-bottom:0">
-        <label>Room Code</label>
-        <input id="inp-code" class="inp inp-code" type="text" placeholder="ABC123" maxlength="6" autocomplete="off">
-      </div>
-      <button class="btn btn-secondary" id="btn-join" style="align-self:flex-end;padding:14px 20px">Join</button>
+      <input id="inp-code" class="inp inp-code" type="text" placeholder="CODE" maxlength="6" autocomplete="off" aria-label="Room code">
+      <button class="btn btn-secondary" id="btn-join" type="button">Join Squad</button>
     </div>
-
     <p class="err-msg" id="menu-err"></p>
   </div>
 </div>
 
 <!-- ══ LOBBY SCREEN ══════════════════════════════════════════════════════════ -->
 <div id="screen-lobby" class="screen">
-  <div class="lobby-shell">
 
-    <!-- top bar -->
-    <div class="lobby-topbar">
-      <span class="lobby-brand">▸ ChromaHide — Lobby</span>
-      <div class="code-display">
-        <span class="code-label">Room Code</span>
-        <span class="code-value" id="lbl-code">──────</span>
-        <button class="btn btn-ghost btn-sm" id="btn-copy-code">Copy</button>
-      </div>
+  <header class="hud-bar">
+    <div class="brand"><span class="logo-chroma">CHROMA</span><span class="logo-hide">HIDE</span><em>Lobby</em></div>
+    <div class="code-display">
+      <span class="code-label">Room Code</span>
+      <span class="code-value" id="lbl-code">──────</span>
+      <button class="btn btn-ghost btn-sm" id="btn-copy-code" type="button">Copy</button>
     </div>
+  </header>
 
-    <!-- body -->
-    <div class="lobby-body">
+  <div class="lobby-body">
+    <section class="squad">
+      <div class="col-header">
+        <h2 class="panel-title">Squad</h2>
+        <span class="player-count" id="lbl-count">0 / 10</span>
+      </div>
+      <ul id="player-list"></ul>
+    </section>
 
-      <!-- players -->
-      <div class="players-col">
-        <div class="col-header">
-          <span class="col-title">Players</span>
-          <span class="player-count" id="lbl-count">0 / 10</span>
-        </div>
-        <ul id="player-list"></ul>
+    <section class="mission" id="host-settings">
+      <div class="map-preview">
+        <canvas id="map-preview" width="960" height="540"></canvas>
+        <div class="map-preview-name" id="lbl-map">Jungle Garden</div>
       </div>
 
-      <!-- settings -->
-      <div class="settings-col" id="host-settings">
-        <div class="col-header" style="margin-bottom:14px">
-          <span class="col-title">Game Mode</span>
-        </div>
-
-        <div class="mode-toggle" style="margin-bottom:6px">
-          <button class="mode-btn active" data-mode="standard">Standard</button>
-          <button class="mode-btn" data-mode="infection">Infection</button>
-        </div>
-        <div class="mode-desc" id="mode-info">
-          Fixed teams. Hiders win if any survive the timer. Seekers win if all caught.
-        </div>
-
-        <div class="col-header" style="margin-top:22px;margin-bottom:14px">
-          <span class="col-title">Select Map</span>
-        </div>
-
-        <div class="map-cards">
-          <div class="map-card map-garden active" data-map="0">
-            <div class="map-thumb"></div>
-            <div class="map-info">
-              <span class="map-name">Jungle Garden</span>
-              <span class="map-sub">Dense foliage · Flowers · Bark</span>
-            </div>
-            <div class="map-sel-dot"></div>
-          </div>
-          <div class="map-card map-aquarium" data-map="1">
-            <div class="map-thumb"></div>
-            <div class="map-info">
-              <span class="map-name">Deep Aquarium</span>
-              <span class="map-sub">Corals · Jellyfish · Starfish</span>
-            </div>
-            <div class="map-sel-dot"></div>
-          </div>
-          <div class="map-card map-gallery" data-map="2">
-            <div class="map-thumb"></div>
-            <div class="map-info">
-              <span class="map-name">Neon Gallery</span>
-              <span class="map-sub">Sculptures · Neon lights · Floor</span>
-            </div>
-            <div class="map-sel-dot"></div>
-          </div>
-        </div>
+      <div class="map-cards">
+        <button type="button" class="map-card active" data-map="0">Jungle Garden</button>
+        <button type="button" class="map-card" data-map="1">Deep Aquarium</button>
+        <button type="button" class="map-card" data-map="2">Neon Gallery</button>
       </div>
-    </div>
 
-    <!-- footer -->
-    <div class="lobby-footer">
-      <p class="err-msg" id="lobby-err" style="margin:0;text-align:left"></p>
-      <button class="btn btn-success btn-lg" id="btn-start" disabled>Waiting for host…</button>
-    </div>
+      <div class="mode-toggle">
+        <button type="button" class="mode-btn active" data-mode="standard">Standard</button>
+        <button type="button" class="mode-btn" data-mode="infection">Infection</button>
+      </div>
+      <div class="mode-desc" id="mode-info">Fixed teams. Hiders win if any survive the timer. Seekers win if all caught.</div>
+    </section>
+  </div>
 
+  <footer class="lobby-footer">
+    <button class="btn btn-secondary" id="btn-ready" type="button">Ready Up</button>
+    <p class="err-msg" id="lobby-err"></p>
+    <button class="btn btn-play btn-start" id="btn-start" type="button" disabled>Waiting for host…</button>
+  </footer>
+
+  <div id="countdown" class="countdown hidden">
+    <span>Deploying in</span>
+    <b id="countdown-num">3</b>
   </div>
 </div>
 
@@ -182,8 +155,8 @@
   resize();
   window.addEventListener('resize', resize);
 
-  const ORANGE = [232, 124, 42];
-  const CYAN   = [0, 212, 255];
+  const ORANGE = [240, 180, 41];
+  const CYAN   = [143, 163, 106];
 
   for(let i = 0; i < 72; i++){
     const col = Math.random() < 0.6 ? ORANGE : CYAN;
@@ -316,49 +289,76 @@ document.querySelectorAll('.mode-btn').forEach(btn => {
 document.querySelectorAll('.map-card').forEach(card => {
   card.addEventListener('click', () => {
     if (!isHost) return;
-    selectedMapId = parseInt(card.dataset.map);
-    document.querySelectorAll('.map-card').forEach(c => c.classList.remove('active'));
-    card.classList.add('active');
+    showMap(parseInt(card.dataset.map));
     socket.emit('changeSettings', { mapId: selectedMapId });
   });
 });
 
+// Same artwork as in the match (painter lives in game.js)
+function showMap(id) {
+  selectedMapId = id;
+  const map = MAPS[id];
+  paintMap(document.getElementById('map-preview').getContext('2d'), id);
+  document.getElementById('lbl-map').textContent = map.name;
+  document.querySelectorAll('.map-card').forEach(c => c.classList.toggle('active', parseInt(c.dataset.map) === id));
+}
+
 // ── LOBBY LOGIC ──────────────────────────────────────────────────────────────
-const CHAMELEON_EMOJIS = ['🦎','🐊','🐸','🐢','🦕','🐉','🌿','🍃','🌀','🎨'];
+const MAX_PLAYERS = 10;
+const AVATAR_COLORS = ['#f0b429','#8fa36a','#e0655a','#5aa9e0','#b48ce0','#5ad1b0','#e08a3c','#d96fa8','#c9d25a','#9aa4ad'];
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+}
 
 function renderLobby(state) {
   currentRoom = state;
   isHost = state.host === myId;
 
   document.getElementById('lbl-code').textContent = state.id;
-  document.getElementById('lbl-count').textContent = `${state.players.length} / 10`;
+  document.getElementById('lbl-count').textContent = `${state.players.length} / ${MAX_PLAYERS}`;
 
   const ul = document.getElementById('player-list');
   ul.innerHTML = '';
-  state.players.forEach((p, i) => {
+  for (let i = 0; i < MAX_PLAYERS; i++) {
+    const p = state.players[i];
     const li = document.createElement('li');
-    li.className = 'player-item' + (p.id === myId ? ' me' : '');
-    li.innerHTML = `
-      <div class="player-avatar">${CHAMELEON_EMOJIS[i % CHAMELEON_EMOJIS.length]}</div>
-      <span>${p.name}${p.id === myId ? ' <span style="font-size:0.7rem;color:var(--orange);letter-spacing:1px">YOU</span>' : ''}</span>
-      ${p.id === state.host ? '<span class="host-badge">Host</span>' : ''}
-    `;
+    if (!p) {
+      li.className = 'player-item empty';
+      li.textContent = 'Open slot';
+    } else {
+      li.className = 'player-item' + (p.id === myId ? ' me' : '') + (p.ready ? ' ready' : '');
+      li.innerHTML = `
+        <div class="player-avatar" style="background:${AVATAR_COLORS[i]}">${escapeHtml(p.name.charAt(0).toUpperCase())}</div>
+        <div class="player-meta">
+          <span class="player-name">${escapeHtml(p.name)}</span>
+          <span class="player-tags">${[p.id === state.host ? 'Host' : '', p.id === myId ? 'You' : ''].filter(Boolean).join(' · ')}</span>
+        </div>
+        <span class="ready-flag">${p.ready ? 'Ready' : 'Not ready'}</span>
+      `;
+    }
     ul.appendChild(li);
-  });
+  }
 
   // settings lock for non-hosts
-  const settingsCol = document.getElementById('host-settings');
-  settingsCol.style.opacity = isHost ? '1' : '0.45';
-  settingsCol.style.pointerEvents = isHost ? 'auto' : 'none';
+  document.getElementById('host-settings').classList.toggle('locked', !isHost);
+
+  const me = state.players.find(p => p.id === myId);
+  const readyBtn = document.getElementById('btn-ready');
+  readyBtn.textContent = me && me.ready ? '✓ Ready' : 'Ready Up';
+  readyBtn.classList.toggle('is-ready', !!(me && me.ready));
 
   const startBtn = document.getElementById('btn-start');
   if (isHost) {
-    const ready = state.players.length >= 2;
-    startBtn.disabled = !ready;
-    startBtn.textContent = ready ? '▸  Start Game' : `Need ${2 - state.players.length} more player${state.players.length === 1 ? '' : 's'}`;
+    const enough = state.players.length >= 2;
+    startBtn.disabled = !enough;
+    const readyCount = state.players.filter(p => p.ready).length;
+    startBtn.innerHTML = enough
+      ? `Start Match<small>${readyCount} of ${state.players.length} ready</small>`
+      : 'Start Match<small>Need 1 more player</small>';
   } else {
     startBtn.disabled = true;
-    startBtn.textContent = 'Waiting for host…';
+    startBtn.innerHTML = 'Start Match<small>Waiting for host…</small>';
   }
 
   // sync mode
@@ -369,11 +369,48 @@ function renderLobby(state) {
   }
 
   // sync map
-  if (typeof state.mapId === 'number') {
-    selectedMapId = state.mapId;
-    document.querySelectorAll('.map-card').forEach(c => c.classList.toggle('active', parseInt(c.dataset.map) === state.mapId));
-  }
+  if (typeof state.mapId === 'number') showMap(state.mapId);
 }
+
+document.getElementById('btn-ready').addEventListener('click', () => socket.emit('toggleReady'));
+
+socket.on('playerReady', ({ id, ready }) => {
+  if (!currentRoom) return;
+  const p = currentRoom.players.find(p => p.id === id);
+  if (p) { p.ready = ready; renderLobby(currentRoom); }
+});
+
+socket.on('countdown', n => {
+  const el = document.getElementById('countdown');
+  el.classList.toggle('hidden', n === null);
+  if (n === null) return;
+  document.getElementById('countdown-num').textContent = n;
+  beep(520, 0.12, 0.08);
+});
+
+// ── SOUND ────────────────────────────────────────────────────────────────────
+let soundOn = true, audioCtx = null;
+function beep(freq, dur, vol) {
+  if (!soundOn) return;
+  try {
+    audioCtx = audioCtx || new AudioContext();
+    const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    osc.connect(gain).connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + dur);
+  } catch (e) { /* audio unavailable */ }
+}
+document.addEventListener('click', e => {
+  if (e.target.closest('button:not(:disabled)')) beep(340, 0.07, 0.06);
+});
+document.getElementById('btn-sound').addEventListener('click', e => {
+  soundOn = !soundOn;
+  e.currentTarget.textContent = soundOn ? 'Sound: On' : 'Sound: Off';
+});
 
 document.getElementById('btn-copy-code').addEventListener('click', () => {
   const code = document.getElementById('lbl-code').textContent;
@@ -427,11 +464,12 @@ socket.on('gameStarted', ({ state }) => {
   const me = state.players.find(p => p.id === myId);
   if (!me) return;
 
+  document.getElementById('countdown').classList.add('hidden');
   showScreen('screen-game');
 
   if (phaserGame) { phaserGame.destroy(true); phaserGame = null; }
   phaserGame = new Phaser.Game({
-    type: Phaser.CANVAS,
+    type: Phaser.AUTO, // WebGL: needed for paint-colour tints
     width: 960,
     height: 540,
     backgroundColor: '#000000',
@@ -497,7 +535,7 @@ function showResults(results) {
     const tr = document.createElement('tr');
     if (p.id === myId) tr.classList.add('me-row');
     tr.innerHTML = `
-      <td>${i === 0 ? '🏆  ' : ''}${p.name}</td>
+      <td>${i === 0 ? '🏆  ' : ''}${escapeHtml(p.name)}</td>
       <td><span class="role-tag role-${p.role}">${p.role.toUpperCase()}</span></td>
       <td>${p.role === 'hider' ? (p.alive ? '✅ Survived' : '❌ Caught') : `🎯 ${p.blendScore}% blend avg`}</td>
       <td class="score-cell">${p.score}</td>

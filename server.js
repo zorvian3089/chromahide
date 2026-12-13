@@ -14,6 +14,7 @@ const PHASE = { LOBBY: 'lobby', PREP: 'prep', HUNT: 'hunt', RESULTS: 'results' }
 const PREP_SEC = 30;
 const HUNT_SEC = 90;
 const RESULT_SEC = 10;
+const COUNTDOWN_SEC = 3;
 const GAME_W = 960;
 const GAME_H = 540;
 const TAG_RADIUS = 65;
@@ -143,7 +144,7 @@ function mkPlayer(id, name) {
     x: 430 + Math.random() * 100 - 50,
     y: 260 + Math.random() * 60 - 30,
     color: 0xffffff, pose: 'circle',
-    role: null, alive: true,
+    role: null, alive: true, ready: false,
     score: 0, blendScore: 0,
     ab1cd: 0, ab2cd: 0,
     lastTag: 0, decoy: null
@@ -158,7 +159,7 @@ function mkRoom(hostId, name, mode, mapId) {
     phase: PHASE.LOBBY,
     mode: mode || 'standard',
     mapId: typeof mapId === 'number' ? mapId : 0,
-    timer: null, proximityTimer: null,
+    timer: null, proximityTimer: null, countdown: null,
     timeLeft: 0, round: 0,
     huntResult: null, results: null
   };
@@ -271,7 +272,7 @@ function backToLobby(room) {
   clearInterval(room.proximityTimer);
   room.phase = PHASE.LOBBY;
   room.players.forEach(p => {
-    p.role = null; p.alive = true; p.color = 0xffffff;
+    p.role = null; p.alive = true; p.color = 0xffffff; p.ready = false;
     p.pose = 'circle'; p.blendScore = 0; p.decoy = null;
   });
   io.to(room.id).emit('phaseChange', { phase: PHASE.LOBBY, state: roomSnapshot(room) });
@@ -280,6 +281,14 @@ function backToLobby(room) {
 function findRoom(sid) {
   for (const r of rooms.values()) if (r.players.has(sid)) return r;
   return null;
+}
+
+function beginRound(room) {
+  room.round++;
+  assignRoles(room);
+  room.phase = PHASE.PREP; // lock joins and settings during the role reveal
+  io.to(room.id).emit('gameStarted', { state: roomSnapshot(room) });
+  setTimeout(() => startPhase(room, PHASE.PREP), 3500); // role reveal delay
 }
 
 // ── ROOM STORE ───────────────────────────────────────────────────────────────
@@ -307,14 +316,34 @@ io.on('connection', (socket) => {
     socket.to(room.id).emit('playerJoined', { player: { ...p } });
   });
 
+  socket.on('toggleReady', () => {
+    const room = findRoom(socket.id);
+    if (!room || room.phase !== PHASE.LOBBY) return;
+    const p = room.players.get(socket.id);
+    p.ready = !p.ready;
+    io.to(room.id).emit('playerReady', { id: socket.id, ready: p.ready });
+  });
+
   socket.on('startGame', () => {
     const room = findRoom(socket.id);
     if (!room || room.host !== socket.id) return;
+    if (room.phase !== PHASE.LOBBY || room.countdown) return;
     if (room.players.size < 2) return socket.emit('gameError', 'Need at least 2 players');
-    room.round++;
-    assignRoles(room);
-    io.to(room.id).emit('gameStarted', { state: roomSnapshot(room) });
-    setTimeout(() => startPhase(room, PHASE.PREP), 3500); // role reveal delay
+    let left = COUNTDOWN_SEC;
+    io.to(room.id).emit('countdown', left);
+    room.countdown = setInterval(() => {
+      left--;
+      if (room.players.size < 2) {
+        clearInterval(room.countdown);
+        room.countdown = null;
+        io.to(room.id).emit('countdown', null);
+        return;
+      }
+      if (left > 0) return io.to(room.id).emit('countdown', left);
+      clearInterval(room.countdown);
+      room.countdown = null;
+      beginRound(room);
+    }, 1000);
   });
 
   socket.on('changeSettings', ({ mode, mapId }) => {
@@ -466,7 +495,7 @@ io.on('connection', (socket) => {
     room.players.delete(socket.id);
     socket.to(room.id).emit('playerLeft', { id: socket.id });
     if (room.players.size === 0) {
-      clearInterval(room.timer); clearInterval(room.proximityTimer);
+      clearInterval(room.timer); clearInterval(room.proximityTimer); clearInterval(room.countdown);
       rooms.delete(room.id);
       return;
     }
