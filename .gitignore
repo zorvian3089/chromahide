@@ -1,0 +1,4 @@
+node_modules/
+backup-before-ui/
+.env
+*.log

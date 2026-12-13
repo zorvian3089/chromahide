@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChromaHide</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ══ ANIMATED BACKGROUND ══════════════════════════════════════════════════ -->
+<canvas id="bg-canvas"></canvas>
+
+<!-- ══ MENU SCREEN ══════════════════════════════════════════════════════════ -->
+<div id="screen-menu" class="screen active">
+
+  <div class="menu-left">
+    <div class="brand-line">
+      <div class="brand-pip"></div>
+      <span class="brand-badge">Indie Multiplayer · 2–10 Players</span>
+    </div>
+
+    <div class="logo-main">
+      <span class="logo-chroma">CHROMA</span>
+      <span class="logo-hide">HIDE</span>
+    </div>
+    <div class="logo-divider"></div>
+    <p class="tagline">Blend In &nbsp;·&nbsp; Vanish &nbsp;·&nbsp; Survive</p>
+
+    <ul class="feature-list">
+      <li>Paint your chameleon to match the environment</li>
+      <li>3 themed maps — Jungle, Aquarium, Neon Gallery</li>
+      <li>Ability cards — Decoy Drop, Flash Blend, Thermal Vision</li>
+      <li>Infection mode — caught hiders join the hunt</li>
+      <li>Real-time Blend Score and Proximity Stress system</li>
+    </ul>
+  </div>
+
+  <div class="menu-right">
+    <p class="section-label">Enter your name</p>
+
+    <div class="inp-wrap">
+      <label>Player Name</label>
+      <input id="inp-name" class="inp" type="text" placeholder="e.g. ChameleonKing" maxlength="16" autocomplete="off">
+    </div>
+
+    <button class="btn btn-primary" id="btn-create" style="margin-bottom:6px">Create Room</button>
+
+    <div class="or-line">OR</div>
+
+    <div class="join-row">
+      <div class="inp-wrap" style="flex:1;margin-bottom:0">
+        <label>Room Code</label>
+        <input id="inp-code" class="inp inp-code" type="text" placeholder="ABC123" maxlength="6" autocomplete="off">
+      </div>
+      <button class="btn btn-secondary" id="btn-join" style="align-self:flex-end;padding:14px 20px">Join</button>
+    </div>
+
+    <p class="err-msg" id="menu-err"></p>
+  </div>
+</div>
+
+<!-- ══ LOBBY SCREEN ══════════════════════════════════════════════════════════ -->
+<div id="screen-lobby" class="screen">
+  <div class="lobby-shell">
+
+    <!-- top bar -->
+    <div class="lobby-topbar">
+      <span class="lobby-brand">▸ ChromaHide — Lobby</span>
+      <div class="code-display">
+        <span class="code-label">Room Code</span>
+        <span class="code-value" id="lbl-code">──────</span>
+        <button class="btn btn-ghost btn-sm" id="btn-copy-code">Copy</button>
+      </div>
+    </div>
+
+    <!-- body -->
+    <div class="lobby-body">
+
+      <!-- players -->
+      <div class="players-col">
+        <div class="col-header">
+          <span class="col-title">Players</span>
+          <span class="player-count" id="lbl-count">0 / 10</span>
+        </div>
+        <ul id="player-list"></ul>
+      </div>
+
+      <!-- settings -->
+      <div class="settings-col" id="host-settings">
+        <div class="col-header" style="margin-bottom:14px">
+          <span class="col-title">Game Mode</span>
+        </div>
+
+        <div class="mode-toggle" style="margin-bottom:6px">
+          <button class="mode-btn active" data-mode="standard">Standard</button>
+          <button class="mode-btn" data-mode="infection">Infection</button>
+        </div>
+        <div class="mode-desc" id="mode-info">
+          Fixed teams. Hiders win if any survive the timer. Seekers win if all caught.
+        </div>
+
+        <div class="col-header" style="margin-top:22px;margin-bottom:14px">
+          <span class="col-title">Select Map</span>
+        </div>
+
+        <div class="map-cards">
+          <div class="map-card map-garden active" data-map="0">
+            <div class="map-thumb"></div>
+            <div class="map-info">
+              <span class="map-name">Jungle Garden</span>
+              <span class="map-sub">Dense foliage · Flowers · Bark</span>
+            </div>
+            <div class="map-sel-dot"></div>
+          </div>
+          <div class="map-card map-aquarium" data-map="1">
+            <div class="map-thumb"></div>
+            <div class="map-info">
+              <span class="map-name">Deep Aquarium</span>
+              <span class="map-sub">Corals · Jellyfish · Starfish</span>
+            </div>
+            <div class="map-sel-dot"></div>
+          </div>
+          <div class="map-card map-gallery" data-map="2">
+            <div class="map-thumb"></div>
+            <div class="map-info">
+              <span class="map-name">Neon Gallery</span>
+              <span class="map-sub">Sculptures · Neon lights · Floor</span>
+            </div>
+            <div class="map-sel-dot"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- footer -->
+    <div class="lobby-footer">
+      <p class="err-msg" id="lobby-err" style="margin:0;text-align:left"></p>
+      <button class="btn btn-success btn-lg" id="btn-start" disabled>Waiting for host…</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ GAME SCREEN ═══════════════════════════════════════════════════════════ -->
+<div id="screen-game" class="screen">
+
+  <div id="role-overlay" class="overlay hidden">
+    <div class="role-box" id="role-box">
+      <span class="role-icon" id="role-icon">👁</span>
+      <div class="role-label" id="role-label">SEEKER</div>
+      <div class="role-desc" id="role-desc">Find all hiders before time runs out!</div>
+    </div>
+  </div>
+
+  <div id="results-overlay" class="overlay hidden">
+    <div class="results-box">
+      <div class="results-title" id="res-title">HIDERS WIN!</div>
+      <table class="results-table" id="res-table">
+        <thead><tr><th>Player</th><th>Role</th><th>Status</th><th>Score</th></tr></thead>
+        <tbody id="res-body"></tbody>
+      </table>
+      <div class="results-footer">Returning to lobby…</div>
+    </div>
+  </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/phaser@3.60.0/dist/phaser.min.js"></script>
+<script src="js/game.js"></script>
+<script>
+// ── BACKGROUND PARTICLE CANVAS ────────────────────────────────────────────
+(function(){
+  const cvs = document.getElementById('bg-canvas');
+  const ctx = cvs.getContext('2d');
+  let W, H, particles = [];
+
+  function resize(){
+    W = cvs.width = window.innerWidth;
+    H = cvs.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  const ORANGE = [232, 124, 42];
+  const CYAN   = [0, 212, 255];
+
+  for(let i = 0; i < 72; i++){
+    const col = Math.random() < 0.6 ? ORANGE : CYAN;
+    particles.push({
+      x: Math.random() * 1920,
+      y: Math.random() * 1080,
+      vx: (Math.random() - 0.5) * 0.22,
+      vy: -0.08 - Math.random() * 0.18,
+      r: 1 + Math.random() * 1.8,
+      alpha: 0.12 + Math.random() * 0.25,
+      col,
+      wobble: Math.random() * Math.PI * 2,
+      wobbleSpd: 0.004 + Math.random() * 0.008
+    });
+  }
+
+  function draw(){
+    ctx.clearRect(0, 0, W, H);
+
+    // subtle vignette gradient
+    const vg = ctx.createRadialGradient(W/2,H/2,H*0.1,W/2,H/2,H*0.85);
+    vg.addColorStop(0,'rgba(6,6,8,0)');
+    vg.addColorStop(1,'rgba(0,0,0,0.72)');
+    ctx.fillStyle = vg;
+    ctx.fillRect(0,0,W,H);
+
+    for(let i = 0; i < particles.length; i++){
+      const p = particles[i];
+      p.wobble += p.wobbleSpd;
+      p.x += p.vx + Math.sin(p.wobble) * 0.12;
+      p.y += p.vy;
+      if(p.y < -10){ p.y = H + 10; p.x = Math.random() * W; }
+      if(p.x < -10) p.x = W + 10;
+      if(p.x > W + 10) p.x = -10;
+
+      // connection lines
+      for(let j = i+1; j < particles.length; j++){
+        const q = particles[j];
+        const dx = p.x - q.x, dy = p.y - q.y;
+        const d = Math.sqrt(dx*dx + dy*dy);
+        if(d < 110){
+          const a = (1 - d/110) * 0.07;
+          ctx.strokeStyle = `rgba(${p.col[0]},${p.col[1]},${p.col[2]},${a})`;
+          ctx.lineWidth = 0.6;
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(q.x, q.y);
+          ctx.stroke();
+        }
+      }
+
+      // glow
+      const gr = ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*4);
+      gr.addColorStop(0, `rgba(${p.col[0]},${p.col[1]},${p.col[2]},${p.alpha})`);
+      gr.addColorStop(1, `rgba(${p.col[0]},${p.col[1]},${p.col[2]},0)`);
+      ctx.fillStyle = gr;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r*4, 0, Math.PI*2);
+      ctx.fill();
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ── CLIENT STATE ─────────────────────────────────────────────────────────────
+const socket = io();
+let myId = socket.id;
+let myName = '';
+let currentRoom = null;
+let isHost = false;
+let phaserGame = null;
+let selectedMode = 'standard';
+let selectedMapId = 0;
+
+socket.on('connect', () => { myId = socket.id; });
+
+// ── SCREEN SWITCHER ──────────────────────────────────────────────────────────
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function setErr(elId, msg) {
+  const el = document.getElementById(elId);
+  if(el) el.textContent = msg;
+  setTimeout(() => { const e2 = document.getElementById(elId); if(e2) e2.textContent = ''; }, 3200);
+}
+
+// ── MENU LOGIC ───────────────────────────────────────────────────────────────
+document.getElementById('btn-create').addEventListener('click', () => {
+  myName = document.getElementById('inp-name').value.trim();
+  if (!myName) return setErr('menu-err', 'Enter your name first');
+  socket.emit('createRoom', { name: myName, mode: selectedMode, mapId: selectedMapId });
+});
+
+document.getElementById('btn-join').addEventListener('click', () => {
+  myName = document.getElementById('inp-name').value.trim();
+  const code = document.getElementById('inp-code').value.trim().toUpperCase();
+  if (!myName) return setErr('menu-err', 'Enter your name first');
+  if (!code) return setErr('menu-err', 'Enter a room code');
+  socket.emit('joinRoom', { roomId: code, name: myName });
+});
+
+document.getElementById('inp-code').addEventListener('keydown', e => {
+  if (e.key === 'Enter') document.getElementById('btn-join').click();
+});
+document.getElementById('inp-name').addEventListener('keydown', e => {
+  if (e.key === 'Enter') document.getElementById('btn-create').click();
+});
+
+// ── MODE TOGGLE ──────────────────────────────────────────────────────────────
+const modeDescriptions = {
+  standard: 'Fixed teams. Hiders win if any survive the timer. Seekers win if all caught.',
+  infection: 'Caught hiders join the seeker team. Last hider standing wins!'
+};
+
+document.querySelectorAll('.mode-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    if (!isHost) return;
+    selectedMode = btn.dataset.mode;
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('mode-info').textContent = modeDescriptions[selectedMode];
+    socket.emit('changeSettings', { mode: selectedMode });
+  });
+});
+
+// ── MAP CARDS ────────────────────────────────────────────────────────────────
+document.querySelectorAll('.map-card').forEach(card => {
+  card.addEventListener('click', () => {
+    if (!isHost) return;
+    selectedMapId = parseInt(card.dataset.map);
+    document.querySelectorAll('.map-card').forEach(c => c.classList.remove('active'));
+    card.classList.add('active');
+    socket.emit('changeSettings', { mapId: selectedMapId });
+  });
+});
+
+// ── LOBBY LOGIC ──────────────────────────────────────────────────────────────
+const CHAMELEON_EMOJIS = ['🦎','🐊','🐸','🐢','🦕','🐉','🌿','🍃','🌀','🎨'];
+
+function renderLobby(state) {
+  currentRoom = state;
+  isHost = state.host === myId;
+
+  document.getElementById('lbl-code').textContent = state.id;
+  document.getElementById('lbl-count').textContent = `${state.players.length} / 10`;
+
+  const ul = document.getElementById('player-list');
+  ul.innerHTML = '';
+  state.players.forEach((p, i) => {
+    const li = document.createElement('li');
+    li.className = 'player-item' + (p.id === myId ? ' me' : '');
+    li.innerHTML = `
+      <div class="player-avatar">${CHAMELEON_EMOJIS[i % CHAMELEON_EMOJIS.length]}</div>
+      <span>${p.name}${p.id === myId ? ' <span style="font-size:0.7rem;color:var(--orange);letter-spacing:1px">YOU</span>' : ''}</span>
+      ${p.id === state.host ? '<span class="host-badge">Host</span>' : ''}
+    `;
+    ul.appendChild(li);
+  });
+
+  // settings lock for non-hosts
+  const settingsCol = document.getElementById('host-settings');
+  settingsCol.style.opacity = isHost ? '1' : '0.45';
+  settingsCol.style.pointerEvents = isHost ? 'auto' : 'none';
+
+  const startBtn = document.getElementById('btn-start');
+  if (isHost) {
+    const ready = state.players.length >= 2;
+    startBtn.disabled = !ready;
+    startBtn.textContent = ready ? '▸  Start Game' : `Need ${2 - state.players.length} more player${state.players.length === 1 ? '' : 's'}`;
+  } else {
+    startBtn.disabled = true;
+    startBtn.textContent = 'Waiting for host…';
+  }
+
+  // sync mode
+  if (state.mode) {
+    selectedMode = state.mode;
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === state.mode));
+    document.getElementById('mode-info').textContent = modeDescriptions[state.mode] || '';
+  }
+
+  // sync map
+  if (typeof state.mapId === 'number') {
+    selectedMapId = state.mapId;
+    document.querySelectorAll('.map-card').forEach(c => c.classList.toggle('active', parseInt(c.dataset.map) === state.mapId));
+  }
+}
+
+document.getElementById('btn-copy-code').addEventListener('click', () => {
+  const code = document.getElementById('lbl-code').textContent;
+  navigator.clipboard.writeText(code).catch(() => {});
+  const btn = document.getElementById('btn-copy-code');
+  btn.textContent = '✓ Copied';
+  setTimeout(() => btn.textContent = 'Copy', 1600);
+});
+
+document.getElementById('btn-start').addEventListener('click', () => {
+  if (isHost) socket.emit('startGame');
+});
+
+// ── SOCKET → LOBBY EVENTS ─────────────────────────────────────────────────
+socket.on('roomCreated', ({ state }) => { renderLobby(state); showScreen('screen-lobby'); });
+socket.on('roomJoined',  ({ state }) => { renderLobby(state); showScreen('screen-lobby'); });
+
+socket.on('playerJoined', ({ player }) => {
+  if (!currentRoom) return;
+  if (!currentRoom.players.find(p => p.id === player.id)) currentRoom.players.push(player);
+  renderLobby(currentRoom);
+});
+
+socket.on('playerLeft', ({ id }) => {
+  if (!currentRoom) return;
+  currentRoom.players = currentRoom.players.filter(p => p.id !== id);
+  renderLobby(currentRoom);
+});
+
+socket.on('hostChanged', ({ newHost }) => {
+  if (!currentRoom) return;
+  currentRoom.host = newHost;
+  renderLobby(currentRoom);
+});
+
+socket.on('settingsChanged', ({ mode, mapId }) => {
+  if (!currentRoom) return;
+  currentRoom.mode = mode;
+  currentRoom.mapId = mapId;
+  renderLobby(currentRoom);
+});
+
+socket.on('gameError', msg => {
+  const onMenu = document.getElementById('screen-menu').classList.contains('active');
+  setErr(onMenu ? 'menu-err' : 'lobby-err', msg);
+});
+
+// ── GAME START ───────────────────────────────────────────────────────────────
+socket.on('gameStarted', ({ state }) => {
+  currentRoom = state;
+  const me = state.players.find(p => p.id === myId);
+  if (!me) return;
+
+  showScreen('screen-game');
+
+  if (phaserGame) { phaserGame.destroy(true); phaserGame = null; }
+  phaserGame = new Phaser.Game({
+    type: Phaser.CANVAS,
+    width: 960,
+    height: 540,
+    backgroundColor: '#000000',
+    scene: [GameScene],
+    scale: {
+      parent: 'screen-game',
+      mode: Phaser.Scale.FIT,
+      autoCenter: Phaser.Scale.CENTER_BOTH,
+      width: 960,
+      height: 540
+    }
+  });
+  phaserGame.registry.set('socket', socket);
+  phaserGame.registry.set('myId', myId);
+  phaserGame.registry.set('myName', myName);
+  phaserGame.registry.set('roomState', state);
+
+  showRoleReveal(me.role);
+});
+
+function showRoleReveal(role) {
+  const overlay = document.getElementById('role-overlay');
+  const icon    = document.getElementById('role-icon');
+  const label   = document.getElementById('role-label');
+  const desc    = document.getElementById('role-desc');
+  const box     = document.getElementById('role-box');
+
+  if (role === 'seeker') {
+    icon.textContent  = '👁';
+    label.textContent = 'SEEKER';
+    label.style.color = 'var(--red)';
+    desc.textContent  = 'Find all hiders before time runs out!';
+    box.style.borderColor = 'rgba(255,68,85,0.4)';
+    box.style.boxShadow   = '0 0 60px rgba(255,68,85,0.2), 0 0 120px rgba(255,68,85,0.08)';
+  } else {
+    icon.textContent  = '🦎';
+    label.textContent = 'HIDER';
+    label.style.color = 'var(--green)';
+    desc.textContent  = 'Blend in! Copy colors and strike a pose.';
+    box.style.borderColor = 'rgba(77,255,145,0.4)';
+    box.style.boxShadow   = '0 0 60px rgba(77,255,145,0.2), 0 0 120px rgba(77,255,145,0.08)';
+  }
+
+  overlay.classList.remove('hidden');
+  setTimeout(() => overlay.classList.add('hidden'), 3200);
+}
+
+// ── RESULTS ───────────────────────────────────────────────────────────────────
+socket.on('phaseChange', ({ phase, state, results }) => {
+  if (phase === 'results' && results) showResults(results);
+  if (phase === 'lobby') returnToLobby(state);
+});
+
+function showResults(results) {
+  const overlay = document.getElementById('results-overlay');
+  const titleEl = document.getElementById('res-title');
+  titleEl.textContent = results.winner === 'seekers' ? '🔍  SEEKERS WIN!' : '🦎  HIDERS WIN!';
+  titleEl.style.color = results.winner === 'seekers' ? 'var(--red)' : 'var(--green)';
+
+  const tbody = document.getElementById('res-body');
+  tbody.innerHTML = '';
+  [...results.players].sort((a,b) => b.score - a.score).forEach((p, i) => {
+    const tr = document.createElement('tr');
+    if (p.id === myId) tr.classList.add('me-row');
+    tr.innerHTML = `
+      <td>${i === 0 ? '🏆  ' : ''}${p.name}</td>
+      <td><span class="role-tag role-${p.role}">${p.role.toUpperCase()}</span></td>
+      <td>${p.role === 'hider' ? (p.alive ? '✅ Survived' : '❌ Caught') : `🎯 ${p.blendScore}% blend avg`}</td>
+      <td class="score-cell">${p.score}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+  overlay.classList.remove('hidden');
+}
+
+function returnToLobby(state) {
+  document.getElementById('results-overlay').classList.add('hidden');
+  document.getElementById('role-overlay').classList.add('hidden');
+  if (phaserGame) { phaserGame.destroy(true); phaserGame = null; }
+  currentRoom = state;
+  renderLobby(state);
+  showScreen('screen-lobby');
+}
+</script>
+</body>
+</html>
